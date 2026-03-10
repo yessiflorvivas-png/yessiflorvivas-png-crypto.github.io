@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matemáticas Mágicas 🌈</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --p-rosa: #ffccd5; --p-azul: #c0fdff; --p-verde: #d4edda;
+            --p-amarillo: #fef9c3; --p-lila: #e7c6ff; --p-naranja: #ffd8b1;
+            --profe: #4a90e2;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #a1c4fd, #c2e9fb, #d4fc79, #96e6a1);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .personaje-flotante {
+            position: fixed; font-size: 3rem; z-index: -1; user-select: none;
+            pointer-events: none; animation: caminar 20s linear infinite; opacity: 0.6;
+        }
+        @keyframes caminar {
+            0% { transform: translate(-10vw, 20vh) rotate(0deg); }
+            50% { transform: translate(100vw, 70vh) rotate(20deg); }
+            100% { transform: translate(-10vw, 20vh) rotate(0deg); }
+        }
+
+        #bienvenida-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: linear-gradient(45deg, #a1c4fd 0%, #c2e9fb 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 1000; 
+        }
+
+        .bienvenida-card { 
+            background: rgba(255, 255, 255, 0.9); padding: 40px; border-radius: 50px; text-align: center; 
+            border: 12px solid var(--p-amarillo); max-width: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 900px; width: 100%; margin-bottom: 30px; }
+        .btn-nav { background: white; border: none; border-radius: 15px; padding: 10px; cursor: pointer; font-family: 'Fredoka', sans-serif; font-weight: 700; box-shadow: 0 5px 0 #ddd; display: flex; flex-direction: column; align-items: center; }
+        .btn-nav.activo { background: var(--p-amarillo) !important; box-shadow: 0 3px 0 #fbc02d; transform: translateY(2px); }
+
+        .card { background: white; border-radius: 35px; border: 8px solid var(--p-verde); width: 500px; min-height: 520px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); display: flex; flex-direction: column; position: relative; }
+        .ficha-header { padding: 15px; color: white; font-size: 1.4rem; font-weight: 700; text-align: center; border-radius: 25px 25px 0 0; }
+        .ficha-body { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+        /* MAGO Y DRAGON */
+        .muñequito { font-size: 6rem; display: none; margin-top: 15px; }
+        @keyframes saltar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+        @keyframes dudar { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+        .mago-bien { animation: saltar 0.6s infinite; display: block; }
+        .dragon-mal { animation: dudar 0.8s infinite; display: block; }
+
+        .btn-voz-guia { background: #ffeb3b; border: 3px solid white; border-radius: 50%; width: 50px; height: 50px; cursor: pointer; position: absolute; top: 10px; right: 10px; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; z-index: 5; }
+        .btn-f { background: white; border: 1px solid #ccc; padding: 8px 15px; border-radius: 10px; cursor: pointer; font-weight: bold; font-family: 'Fredoka'; }
+        
+        input { font-family: 'Fredoka', sans-serif; width: 60%; font-size: 1.5rem; text-align: center; border: 4px solid #eee; border-radius: 20px; padding: 10px; outline: none; }
+        .operacion-columna { font-size: 3.5rem; font-weight: bold; text-align: right; display: inline-block; padding: 10px; border-bottom: 6px solid black; margin-bottom: 10px; line-height: 1.2; position: relative; }
+        .signo { position: absolute; left: -45px; bottom: 0; }
+        #pizarra { background: white; border: 3px solid #eee; border-radius: 15px; cursor: crosshair; touch-action: none; }
+        .herramientas-arte { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; }
+        .btn-color { width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; cursor: pointer; }
+        .carton-bingo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 10px; }
+        .celda-bingo { background: white; border: 3px solid #eee; border-radius: 15px; padding: 20px; font-size: 2rem; font-weight: bold; cursor: pointer; text-align: center; }
+        .video-container { width: 100%; border-radius: 15px; overflow: hidden; background: #000; }
+    </style>
+</head>
+<body onclick="reproducirBienvenida()">
+
+    <audio id="audio-bienvenida" src="bienvenidos.MP3"></audio>
+    <audio id="audio-dibujos" src="dibujos.MP3"></audio>
+    <audio id="audio-cuentas" src="cuentas.MP3"></audio>
+    <audio id="audio-cuentos" src="cuentos.MP3"></audio>
+    <audio id="audio-letras" src="letras.MP3"></audio>
+    <audio id="audio-series" src="series.MP3"></audio>
+    <audio id="audio-bingo" src="bingo.MP3"></audio>
+    <audio id="audio-arte" src="arte.MP3"></audio>
+    <audio id="audio-tiempo" src="tiempo.MP3"></audio>
+    <audio id="audio-espacio" src="espacio.MP3"></audio>
+    <audio id="audio-juegos" src="juegos.MP3"></audio>
+    <audio id="audio-conteo" src="conteo.MP3"></audio>
+
+    <div id="capa-muñecos"></div>
+
+    <div id="bienvenida-overlay">
+        <div class="bienvenida-card">
+            <h1>✨ Matemáticas Mágicas ✨</h1>
+            <p>¡Toca cualquier parte para escuchar la bienvenida!</p>
+            <input type="text" id="nombre-student" placeholder="Escribe tu nombre..." onfocus="reproducirBienvenida()">
+            <br><br>
+            <button class="btn-f" style="background:#27ae60; color:white; padding:15px 30px; font-size:1.5rem; border-radius:30px;" onclick="ingresar()">¡JUGAR! 🚀</button>
+        </div>
+    </div>
+
+    <div style="text-align:center;"><img src="logo.jpg" alt="Logo" style="max-width: 140px; border-radius: 20px; border: 4px solid white; margin-bottom:10px;"></div>
+    <h1 style="text-align:center;">🌈 Matemáticas Mágicas 🌈</h1>
+    <h3 id="saludo-personal" style="text-align:center; color: #4a90e2; margin-bottom: 20px;"></h3>
+
+    <div class="menu-grid" id="menu">
+        <button class="btn-nav activo" onclick="irA('figuras', this)" style="border-bottom: 5px solid var(--p-rosa);"><span>⭐</span>DIBUJOS</button>
+        <button class="btn-nav" onclick="irA('cien', this)" style="border-bottom: 5px solid var(--p-azul);"><span>🔢</span>CUENTAS</button>
+        <button class="btn-nav" onclick="irA('historias', this)" style="border-bottom: 5px solid var(--p-naranja);"><span>📖</span>CUENTOS</button>
+        <button class="btn-nav" onclick="irA('escritura', this)" style="border-bottom: 5px solid var(--p-lila);"><span>✍️</span>LETRAS</button>
+        <button class="btn-nav" onclick="irA('series', this)" style="border-bottom: 5px solid var(--p-verde);"><span>🐛</span>SERIES</button>
+        <button class="btn-nav" onclick="irA('bingo', this)" style="border-bottom: 5px solid #ffadad);"><span>🎰</span>BINGO</button>
+        <button class="btn-nav" onclick="irA('geo', this)" style="border-bottom: 5px solid #9bf6ff);"><span>🎨</span>ARTE</button>
+        <button class="btn-nav" onclick="irA('videos', this)" style="border-bottom: 5px solid #bdb2ff);"><span>📺</span>VIDEOS</button>
+        <button class="btn-nav" onclick="irA('conteo', this)" style="border-bottom: 5px solid #ffd6a5);"><span>📦</span>CONTEO</button>
+        <button class="btn-nav" onclick="irA('tiempo', this)" style="border-bottom: 5px solid #caffbf);"><span>⏰</span>TIEMPO</button>
+        <button class="btn-nav" onclick="irA('espacio', this)" style="border-bottom: 5px solid #bdb2ff);"><span>🚀</span>ESPACIO</button>
+        <button class="btn-nav" onclick="irA('juegos', this)" style="border-bottom: 5px solid #ffd8b1);"><span>🎮</span>JUEGOS</button>
+        <button class="btn-nav" style="grid-column: span 4; background: var(--profe); color: white;" onclick="irA('evaluacion', this)">📊 REPORTE DOCENTE</button>
+    </div>
+
+    <div id="contenedor-principal"></div>
+
+    <footer style="text-align:center;">Estudiante: Yessiflor Leonela Vivas Villamizar / TIC IV</footer>
+
+    <script>
+        let nombreEstudiante = "";
+        let audioBienvenidaIniciado = false;
+        let puntos = {};
+        let ctx, dibujando = false, colorActual = "black", grosorActual = 5;
+        let indicesReto = { figuras: 0, cien: 0, historias: 0, escritura: 0, series: 0, videos: 0, conteo: 0, tiempo: 0, espacio: 0, juegos: 0 };
+
+        const actividades = {
+            figuras: [{q: '🍎 + 🍎', a: '2', v: 'Una manzana más una manzana.'}, {q: '🐱🐱 + 🐱', a: '3', v: 'Dos gatitos más uno.'}],
+            cien: [
+                {tipo: 'col', n1: '12', n2: '5', s: '+', a: '17', v: 'Suma doce más cinco.'},
+                {tipo: 'col', n1: '15', n2: '6', s: '-', a: '9', v: 'Quince menos seis.'}
+            ],
+            historias: [{q: '3 lobitos y 1 se fue.', a: '2', v: 'Había tres lobitos y uno se fue.'}],
+            escritura: [{q: 'Número "1"', a: '1', v: 'Escribe el número uno.'}],
+            series: [{q: '2 - 4 - ?', a: '6', v: 'Dos, cuatro... ¿Qué sigue?'}],
+            conteo: [{q: '⭐⭐⭐', a: '3', v: 'Cuenta las estrellas.'}, {q: '🍎🍎', a: '2', v: 'Cuenta las manzanas.'}],
+            tiempo: [{q: '🌞 ¿Es día?', a: 'si', v: '¿Es de día?'}],
+            espacio: [{q: '🎈 ¿Sube?', a: 'si', v: '¿Sube?'}],
+            juegos: [{q: '12 o 5: ¿Mayor?', a: '12', v: '¿Cuál es el mayor?'}],
+            videos: [
+                {t: 'Video 1', src: 'video1.mp4', tipo: 'local', v: 'Video uno.'},
+                {t: 'Video 2', src: 'video2.mp4', tipo: 'local', v: 'Video dos.'}
+            ]
+        };
+
+        Object.keys(indicesReto).forEach(k => puntos[k] = 0);
+
+        function reproducirBienvenida() { 
+            if(!audioBienvenidaIniciado) {
+                document.getElementById('audio-bienvenida').play().catch(()=>{});
+                audioBienvenidaIniciado = true;
+            }
+        }
+
+        function ingresar() {
+            nombreEstudiante = document.getElementById('nombre-student').value.trim();
+            if(!nombreEstudiante) return alert("¡Dinos tu nombre!");
+            reproducirBienvenida();
+            document.getElementById('bienvenida-overlay').style.display = "none";
+            document.getElementById('saludo-personal').innerText = "¡A jugar, " + nombreEstudiante + "! ✨";
+            hablar("¡Bienvenido " + nombreEstudiante + "!");
+        }
+
+        function irA(id, btn) {
+            document.querySelectorAll('.btn-nav').forEach(b => b.classList.remove('activo'));
+            if(btn) btn.classList.add('activo');
+            const audios = { 'figuras': 'audio-dibujos', 'cien': 'audio-cuentas', 'historias': 'audio-cuentos', 'escritura': 'audio-letras', 'series': 'audio-series', 'bingo': 'audio-bingo', 'geo': 'audio-arte', 'tiempo': 'audio-tiempo', 'espacio': 'audio-espacio', 'juegos': 'audio-juegos', 'conteo': 'audio-conteo' };
+            if(audios[id]) { const a = document.getElementById(audios[id]); a.currentTime = 0; a.play().catch(()=>{}); }
+            renderizarSeccion(id);
+        }
+
+        function renderizarSeccion(id) {
+            const cont = document.getElementById('contenedor-principal');
+            cont.innerHTML = '';
+            
+            if(id === 'geo') {
+                cont.innerHTML = `<div class="card" style="border-color:#9bf6ff"><div class="ficha-header" style="background:#9bf6ff; color:#333">🎨 ARTE</div><div class="ficha-body"><button class="btn-voz-guia" onclick="hablar('¡A pintar!')">📢</button><div class="herramientas-arte"><div class="btn-color" style="background:red" onclick="colorActual='red'"></div><div class="btn-color" style="background:blue" onclick="colorActual='blue'"></div><div class="btn-color" style="background:green" onclick="colorActual='green'"></div><div class="btn-color" style="background:black" onclick="colorActual='black'"></div><button class="btn-f" onclick="grosorActual=2">✏️</button><button class="btn-f" onclick="grosorActual=10">🖌️</button><button class="btn-f" onclick="ctx.clearRect(0,0,400,250)">🗑️</button><button class="btn-f" onclick="descargarArte()">💾</button></div><canvas id="pizarra" width="400" height="250"></canvas></div></div>`;
+                initPizarra();
+            } else if(id === 'cien') {
+                const data = actividades.cien[indicesReto.cien];
+                cont.innerHTML = `<div class="card" style="border-color:var(--p-azul)"><div class="ficha-header" style="background:var(--p-azul); color:#333">CUENTAS</div><div class="ficha-body"><button class="btn-voz-guia" onclick="hablar('${data.v}')">📢</button><div class="operacion-columna"><div>${data.n1}</div><div><span class="signo">${data.s}</span>${data.n2}</div></div><br><input type="text" placeholder="?" onchange="validar(this, 'cien', '${data.a}')"><div id="mago" class="muñequito">🧙‍♂️✨</div><div id="dragon" class="muñequito">🐲💨</div><div style="margin-top:10px;"><button class="btn-f" onclick="mover('cien', -1)">⬅️</button><button class="btn-f" onclick="mover('cien', 1)">➡️</button></div></div></div>`;
+            } else if(id === 'bingo') {
+                let obj = Math.floor(Math.random() * 9) + 1;
+                cont.innerHTML = `<div class="card" style="border-color:#ffadad"><div class="ficha-header" style="background:#ffadad; color:#333">BINGO</div><div class="ficha-body"><button class="btn-voz-guia" onclick="hablar('Busca el número ${obj}')">📢</button><h2>Busca el: ${obj}</h2><div class="carton-bingo" id="carton"></div><div id="mago" class="muñequito">🧙‍♂️✨</div><div id="dragon" class="muñequito">🐲💨</div></div></div>`;
+                for(let i=1; i<=9; i++){
+                    const cell = document.createElement('div'); cell.className = 'celda-bingo'; cell.innerText = i;
+                    cell.onclick = () => { if(i === obj){ puntos.bingo=1; document.getElementById('mago').className='muñequito mago-bien'; hablar("¡Bingo!"); } else { document.getElementById('dragon').className='muñequito dragon-mal'; hablar("Busca otra vez"); } };
+                    document.getElementById('carton').appendChild(cell);
+                }
+            } else if(id === 'videos') {
+                const data = actividades.videos[indicesReto.videos];
+                cont.innerHTML = `<div class="card"><div class="ficha-header" style="background:#bdb2ff">${data.t}</div><div class="ficha-body"><button class="btn-voz-guia" onclick="hablar('${data.v}')">📢</button><video width="100%" height="250" controls><source src="${data.src}" type="video/mp4"></video><div style="margin-top:10px;"><button class="btn-f" onclick="mover('videos', -1)">⬅️</button><button class="btn-f" onclick="mover('videos', 1)">➡️</button></div></div></div>`;
+            } else if(id === 'evaluacion') {
+                cont.innerHTML = `<div class="card"><div class="ficha-body" id="pdf-container"><h2>Reporte de ${nombreEstudiante}</h2><div id="res-t"></div><button class="btn-f" onclick="descargarPDF()" style="margin-top:20px;">📥 PDF</button></div></div>`;
+                let h = '<table style="width:100%">'; Object.keys(puntos).forEach(k => h += `<tr><td>${k.toUpperCase()}</td><td>${puntos[k]?'⭐':'⚪'}</td></tr>`);
+                document.getElementById('res-t').innerHTML = h + '</table>';
+            } else {
+                const data = actividades[id][indicesReto[id]];
+                const col = id === 'espacio'?'var(--p-lila)':(id === 'tiempo'?'var(--p-verde)':(id === 'conteo'?'var(--p-amarillo)':'var(--p-rosa)'));
+                cont.innerHTML = `<div class="card" style="border-color:${col}"><div class="ficha-header" style="background:${col}">${id.toUpperCase()}</div><div class="ficha-body"><button class="btn-voz-guia" onclick="hablar('${data.v}')">📢</button><h2>${data.q}</h2><input type="text" placeholder="?" onchange="validar(this, '${id}', '${data.a}')"><div id="mago" class="muñequito">🧙‍♂️✨</div><div id="dragon" class="muñequito">🐲💨</div><div style="margin-top:10px;"><button class="btn-f" onclick="mover('${id}', -1)">⬅️</button><button class="btn-f" onclick="mover('${id}', 1)">➡️</button></div></div></div>`;
+            }
+        }
+
+        function mover(id, d) { indicesReto[id] = (indicesReto[id] + d + actividades[id].length) % actividades[id].length; renderizarSeccion(id); }
+        function validar(input, id, correcta) {
+            const mago = document.getElementById('mago'); const dragon = document.getElementById('dragon');
+            mago.style.display = 'none'; dragon.style.display = 'none';
+            if (input.value.trim().toLowerCase() === correcta.toLowerCase()) { puntos[id] = 1; mago.className = 'muñequito mago-bien'; hablar("¡Muy bien!"); }
+            else { dragon.className = 'muñequito dragon-mal'; hablar("Intenta otra vez"); }
+        }
+
+        function hablar(t) { window.speechSynthesis.cancel(); const m = new SpeechSynthesisUtterance(t); m.lang = 'es-ES'; window.speechSynthesis.speak(m); }
+        function descargarArte() { const can = document.getElementById('pizarra'); const link = document.createElement('a'); link.download = 'dibujo.png'; link.href = can.toDataURL(); link.click(); }
+        function descargarPDF() { const element = document.getElementById('pdf-container'); html2pdf().from(element).save("Reporte_" + nombreEstudiante + ".pdf"); }
+        function initPizarra() { const can = document.getElementById('pizarra'); ctx = can.getContext('2d'); can.onmousedown = (e) => { dibujando = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); }; can.onmousemove = (e) => { if (dibujando) { ctx.lineTo(e.offsetX, e.offsetY); ctx.strokeStyle = colorActual; ctx.lineWidth = grosorActual; ctx.lineCap='round'; ctx.stroke(); } }; can.onmouseup = () => dibujando = false; }
+
+        window.onload = () => {
+            const capa = document.getElementById('capa-muñecos'); const mu = ['🦁', '🦒', '🧸', '🐰', '🐸', '🐨', '🦖'];
+            for(let i=0; i<12; i++){
+                const d = document.createElement('div'); d.className = 'personaje-flotante'; d.innerText = mu[i % mu.length];
+                d.style.left = Math.random() * 90 + 'vw'; d.style.top = Math.random() * 80 + 'vh';
+                capa.appendChild(d);
+            }
+            renderizarSeccion('figuras');
+        };
+    </script>
+</body>
+</html>
